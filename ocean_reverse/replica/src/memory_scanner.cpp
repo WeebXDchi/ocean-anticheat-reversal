@@ -531,7 +531,7 @@ void ScanSingleProcess(Collector& c, const TargetProcess& target, const TokenMat
     res.modules = EnumerateModuleRanges(process, modules);
 
     size_t peFindings = 0;
-    size_t rwxFindings = 0;
+    size_t rwxShown = 0;
     size_t threadFindings = 0;
     size_t stringFindings = 0;
     std::set<int> seenTokens;
@@ -665,22 +665,21 @@ void ScanSingleProcess(Collector& c, const TargetProcess& target, const TokenMat
                             }
                         }
                     } else if (isRwx) {
-                        if (rwxFindings < kMaxFindingsPerType) {
-                            const std::wstring severity =
-                                regionSize >= static_cast<SIZE_T>(64 * 1024 * 1024) ? L"High" : L"Medium";
+                        // RWX-only regions are common in JIT/runtime memory (JVM, V8/WebView2,
+                        // .NET, game engines). Do not report a standalone finding: emit an
+                        // informational activity row only. Real detections still come from
+                        // manually mapped PEs, suspicious strings inside the region, and
+                        // thread start addresses outside loaded modules.
+                        if (rwxShown < kMaxFindingsPerType) {
+                            ++rwxShown;
                             const std::wstring path = ProcAddressPath(target.pid, target.name, regionBase);
                             const std::wstring details = L"address=" + HexAddr(regionBase) + L" size=" +
                                 HexAddr(static_cast<uintptr_t>(regionSize)) + L" (" +
                                 std::to_wstring(static_cast<unsigned long long>(regionSize)) +
                                 L" bytes) protect=" + ProtectText(protect) +
-                                L"; private writable and executable memory region (RWX-only heuristic; JIT/runtime code may also use RWX)";
-                            if (c.Add(target.game, L"Memory", L"RWX Private Memory Region", severity, path,
-                                      target.name, details)) {
-                                ++rwxFindings;
-                                ++res.suspicious;
-                                c.AddActivity(L"Memory", L"RWX Private Region: " + target.name, path, details,
-                                              severity);
-                            }
+                                L"; RWX private region recorded as informational only (JIT/runtime code commonly uses RWX; not a finding by itself)";
+                            c.AddActivity(L"Memory", L"RWX Private Region (info): " + target.name, path, details,
+                                          L"Info");
                         }
                     }
                 }

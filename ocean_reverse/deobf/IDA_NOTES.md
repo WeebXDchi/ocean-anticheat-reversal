@@ -229,14 +229,15 @@ No new IDA decompilation was required for the local parity pass; the annotated I
     sample execution, host network, or external server contact was attempted. The
     replica therefore remains localhost-only with local YARA/Lua rules/scripts, no auth
     or remote rule fetch. This is the documented parity boundary for the network phase.
-- Replica verification snapshot (boot-session-only update): `build/Ocean.exe`
-  1,649,664 bytes, SHA-256
-  `ECACFDEE9CBE18AD4479D6011EA796559BD02E922EC12F8B3EE513B7F5399494`;
+- Replica verification snapshot (boot-session + false-positive hardening update):
+  `build/Ocean.exe` 1,628,160 bytes, SHA-256
+  `53EAFC21F99DDF0903239DC539EA84E0D1B418A618CD1CCA6EBDE995E3A35BBB`;
   RCDATA 101 = 87,923 bytes matching `web/index.html` SHA-256
   `e08a03580211c2bed526633765a496bfdeba65b0fc095d680fd28fb093cdddbe`.
-  Host selftest: 19 findings / 720 activity rows (~1.04 s) with pre-boot files/
-  ShimCache/PowerShell history absent; isolated boot-scope test: 32 findings
-  (old 2005-dated artifacts absent, current-boot artifacts detected); same-boot
-  second run kept `Scans=2`; simulated reboot reset DB/screenshots to scan #1
-  and rewrote `boot-session.txt`; rules/scripts preserved. See `replica/README.md`
-  and `STATUS.md` for details.
+  Host selftest: 8 findings / 734 activity rows (~1.04 s), Memory findings 0
+  (RWX info only), benign Defender 5007 changes 0, pre-boot files/ShimCache/
+  PowerShell history absent; isolated boot-scope test: 16 findings (old
+  2005-dated artifacts absent, current-boot artifacts detected, no duplicate
+  resource-pack findings); same-boot second run kept `Scans=2`; simulated reboot
+  reset DB/screenshots to scan #1 and rewrote `boot-session.txt`; rules/scripts
+  preserved. See `replica/README.md` and `STATUS.md` for details.

@@ -195,7 +195,7 @@ bool IsSuspiciousNameToken(const std::wstring& basename, std::wstring& hit, bool
     std::vector<std::wstring> tokens = {
         L"xray", L"x-ray", L"freecam", L"free_cam", L"noclip", L"no_clip", L"aimbot", L"aim_bot",
         L"killaura", L"kill_aura", L"wallhack", L"wall_hack", L"autoclicker", L"auto_click", L"auto_clicker",
-        L"triggerbot", L"silentaim", L"silent_aim", L"reach", L"bypass", L"inject", L"cheat", L"hacked",
+        L"triggerbot", L"silentaim", L"silent_aim", L"bypass", L"inject", L"cheat", L"hacked",
         L"executor", L"exploit", L"spoofer", L"modmenu", L"mod_menu", L"wurst", L"meteor", L"aristois",
         L"seppuku", L"salhack", L"krypton", L"asteria", L"bleachhack", L"rusherhack", L"rusher", L"jigsaw",
         L"sora", L"roccat", L"gameoverlay", L"nofall", L"flyhack", L"speedhack", L"esp_", L"_esp",
@@ -203,7 +203,7 @@ bool IsSuspiciousNameToken(const std::wstring& basename, std::wstring& hit, bool
         L"legendware", L"impactclient", L"impact client", L"future client", L"vape", L"horion", L"fullbright"
     };
     if (strict) {
-        tokens.push_back(L"hack"); tokens.push_back(L"cheat"); tokens.push_back(L"bypass");
+        tokens.push_back(L"cheat"); tokens.push_back(L"bypass");
     }
     return ContainsAny(basename, tokens, &hit);
 }
@@ -743,63 +743,12 @@ void ScanProcesses(Collector& c, const std::vector<std::wstring>& selected, cons
 }
 
 void ScanGameFiles(Collector& c, const std::vector<std::wstring>& selected, const std::vector<ProcInfo>& procs) {
+    (void)selected;
+    (void)procs;
     const std::wstring up = util::GetEnv(L"USERPROFILE");
-    const std::wstring appdata = util::GetEnv(L"APPDATA");
-    const std::wstring local = util::GetEnv(L"LOCALAPPDATA");
-
-    auto scanRoot = [&](const std::wstring& game, const std::wstring& root, int depth, size_t maxFiles,
-                        const std::wstring& category) {
-        ScanDirectoryRecursive(root, depth, maxFiles, [&](const std::wstring& file) {
-            if (!util::IsSinceBootPath(file)) return;
-            std::wstring bn = util::BaseName(file);
-            if (IsTrustedSecurityProduct(bn)) return;
-            std::wstring ext = util::Lower(util::ExtLower(file));
-            if (ext == L".log" || ext == L".etl" || ext == L".dmp" || ext == L".tmp" || ext == L".cache") return;
-            std::wstring hit;
-            if (!IsSuspiciousNameToken(bn, hit, false)) return;
-            c.Add(game, category, L"Suspicious Game File: " + bn, L"High", file, L"",
-                  L"Filename matched suspicious token '" + hit + L"' under " + root, util::Widen(util::Sha256File(file)));
-        });
-    };
-
-    if (IsSelected(selected, L"Minecraft")) {
-        scanRoot(L"Minecraft", appdata + L"\\.minecraft\\mods", 2, 4000, L"Mod/Cheat");
-        scanRoot(L"Minecraft", appdata + L"\\.minecraft\\config", 2, 4000, L"Mod/Cheat");
-        scanRoot(L"Minecraft", appdata + L"\\.minecraft\\versions", 4, 4000, L"Mod/Cheat");
-        scanRoot(L"Minecraft", appdata + L"\\.minecraft\\resourcepacks", 2, 2000, L"X-Ray/Cheat Pack");
-        scanRoot(L"Minecraft", appdata + L"\\.minecraft\\shaderpacks", 2, 2000, L"X-Ray/Cheat Pack");
-    }
-    if (IsSelected(selected, L"FiveM")) {
-        scanRoot(L"FiveM", local + L"\\FiveM", 3, 6000, L"Cheat");
-        scanRoot(L"FiveM", appdata + L"\\CitizenFX", 3, 4000, L"Cheat");
-    }
-    if (IsSelected(selected, L"RedM")) {
-        scanRoot(L"RedM", local + L"\\RedM", 3, 6000, L"Cheat");
-        scanRoot(L"RedM", appdata + L"\\CitizenFX", 3, 4000, L"Cheat");
-    }
-    if (IsSelected(selected, L"Roblox")) {
-        scanRoot(L"Roblox", local + L"\\Roblox", 3, 5000, L"Cheat");
-    }
-    for (const auto& g : GameDefs()) {
-        if (!IsSelected(selected, g.name)) continue;
-        if (g.name == L"Minecraft" || g.name == L"FiveM" || g.name == L"RedM" || g.name == L"Roblox") continue;
-        scanRoot(g.name, local + L"\\" + g.name, 3, 4000, L"Cheat");
-        scanRoot(g.name, appdata + L"\\" + g.name, 3, 4000, L"Cheat");
-    }
-    // Directories of running target game processes.
-    for (const auto& g : GameDefs()) {
-        if (!IsSelected(selected, g.name)) continue;
-        std::set<std::wstring> dirs;
-        for (const auto& p : procs) {
-            if (ProcessMatchesGame(p, g) && !p.path.empty()) {
-                std::wstring d = util::Lower(util::DirName(p.path));
-                if (!d.empty() && dirs.insert(d).second) {
-                    scanRoot(g.name, util::DirName(p.path), 1, 800, L"Cheat");
-                }
-            }
-        }
-    }
-    // Generic temp / downloads artifact sweep.
+    // Game profile roots are scanned by RunGameScanners (single source of truth for game
+    // filename/content checks). This function keeps only the generic temp/Downloads sweep
+    // so artifacts are not reported twice under different categories.
     auto genericRoot = [&](const std::wstring& root) {
         ScanDirectoryRecursive(root, 1, 2000, [&](const std::wstring& file) {
             if (!util::IsSinceBootPath(file)) return;
@@ -1434,7 +1383,6 @@ ScanEvidence RunOceanScan(const std::vector<std::wstring>& selectedGames,
 
     st(28, L"Scanning game directories and artifacts...");
     ScanGameFiles(c, selected, procs);
-    ScanMinecraftJars(c, selected);
 
     st(32, L"Scanning expanded game profiles and Java artifacts...");
     c.Merge(RunGameScanners(selected));

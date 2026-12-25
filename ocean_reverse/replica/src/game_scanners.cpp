@@ -532,6 +532,12 @@ void ScanGameProfile(Collector& c, const std::wstring& game, const std::vector<R
         WalkFiles(root.path, root.depth, root.maxFiles, [&](const std::wstring& file, const WIN32_FIND_DATAW& fd) {
             if (stats.suspicious >= cap) return false;
             if (!FindDataTouchedThisBoot(fd)) return true; // boot-session files only
+            {
+                // Resource packs are handled by the dedicated X-Ray analyzer (name/meta/WIC
+                // alpha) so the same pack is not reported twice under Game + X-Ray.
+                const std::wstring lowPath = util::Lower(file);
+                if (lowPath.find(L"\\.minecraft\\resourcepacks\\") != std::wstring::npos) return true;
+            }
             ++stats.files;
             std::wstring bn = util::BaseName(file);
             if (IsTrustedSecurityName(bn)) return true;
@@ -1537,7 +1543,7 @@ void ScanResourcePacks(Collector& c, const std::wstring& appdata, size_t maxFind
         L"ore-highlight", L"ore_highlight", L"ore highlight", L"orehighlight"
     };
     static const wchar_t* const metaHints[] = {
-        L"xray", L"x-ray", L"fullbright", L"full_bright", L"see-through", L"seethrough", L"clear",
+        L"xray", L"x-ray", L"fullbright", L"full_bright", L"see-through", L"seethrough",
         L"ore-highlight", L"ore highlight", L"noclip", L"freecam"
     };
 

@@ -1085,7 +1085,7 @@ bool MatchSuspiciousFileNameToken(const std::wstring& basename, std::wstring& hi
     static const wchar_t* tokens[] = {
         L"xray", L"x-ray", L"freecam", L"free_cam", L"noclip", L"no_clip", L"aimbot", L"aim_bot",
         L"killaura", L"kill_aura", L"wallhack", L"wall_hack", L"autoclicker", L"auto_click", L"auto_clicker",
-        L"triggerbot", L"silentaim", L"silent_aim", L"reach", L"bypass", L"inject", L"cheat", L"hacked", L"hack",
+        L"triggerbot", L"silentaim", L"silent_aim", L"bypass", L"inject", L"cheat", L"hacked",
         L"executor", L"exploit", L"spoofer", L"modmenu", L"mod_menu", L"wurst", L"meteor", L"aristois",
         L"seppuku", L"salhack", L"krypton", L"asteria", L"bleachhack", L"rusherhack", L"rusher", L"jigsaw",
         L"sora", L"roccat", L"gameoverlay", L"nofall", L"flyhack", L"speedhack", L"esp_", L"_esp",

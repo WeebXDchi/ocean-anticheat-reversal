@@ -235,8 +235,14 @@ void ScanChannel(const std::wstring& channel, ScanEvidence& ev, int& eventsRead,
                 bool logCleared = (id == 104 || id == 1102);
                 bool defenderHit = lc.find(L"defender") != std::wstring::npos && (id == 1116 || id == 1117);
                 bool defenderConfig = lc.find(L"defender") != std::wstring::npos && id == 5007 &&
-                                      (low.find(L"disable") != std::wstring::npos || low.find(L"exclusion") != std::wstring::npos ||
-                                       low.find(L"0x") != std::wstring::npos);
+                                      (low.find(L"exclusion") != std::wstring::npos ||
+                                       low.find(L"disableantivirus") != std::wstring::npos ||
+                                       low.find(L"disableantispyware") != std::wstring::npos ||
+                                       low.find(L"disablerealtimemonitoring") != std::wstring::npos ||
+                                       low.find(L"disablebehaviormonitoring") != std::wstring::npos ||
+                                       low.find(L"disablescriptscanning") != std::wstring::npos ||
+                                       low.find(L"disableioavprotection") != std::wstring::npos ||
+                                       low.find(L"tamperprotection") != std::wstring::npos);
                 bool serviceBad = id == 7045 && (tempExe || suspicious);
                 bool sysmonBad = lc.find(L"sysmon") != std::wstring::npos &&
                                  (id == 8 || id == 10 || id == 1 || id == 3 || id == 11 || id == 22) &&
