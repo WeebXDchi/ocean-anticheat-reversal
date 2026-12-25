@@ -1,0 +1,1493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean Anti-Cheat | Scan result</title>
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --bg-soft: #0d0f14;
+    --sidebar: #0d0e13;
+    --panel: #12141b;
+    --panel-2: #151821;
+    --panel-3: #101219;
+    --border: #222633;
+    --border-2: #2b3141;
+    --text: #eef1f7;
+    --muted: #8b94a7;
+    --dim: #5e677a;
+    --accent: #4f7dff;
+    --accent-2: #3b6df6;
+    --accent-soft: rgba(79, 125, 255, .13);
+    --red: #ff6b6b;
+    --red-soft: rgba(255, 107, 107, .10);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, .09);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, .10);
+    --blue-soft: rgba(96, 165, 250, .11);
+    --radius: 12px;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px; line-height: 1.45; overflow: hidden;
+  }
+  button, input, select { font: inherit; }
+  button { color: inherit; }
+  a { color: inherit; text-decoration: none; }
+  [hidden] { display: none !important; }
+  .app { display: flex; height: 100vh; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 232px; flex: 0 0 232px; background: var(--sidebar);
+    border-right: 1px solid #191c26; display: flex; flex-direction: column; min-height: 0;
+  }
+  .brand {
+    height: 56px; display: flex; align-items: center; gap: 9px; padding: 0 18px;
+    font-weight: 700; letter-spacing: .2px; border-bottom: 1px solid #191c26;
+  }
+  .brand .mark { font-family: Consolas, monospace; font-size: 19px; letter-spacing: -1.5px; color: #fff; font-weight: 800; }
+  .brand .name { font-size: 17px; font-weight: 650; letter-spacing: .2px; }
+  .nav { flex: 1 1 auto; overflow-y: auto; padding: 12px 10px 16px; scrollbar-width: thin; scrollbar-color: #262c3b transparent; }
+  .nav::-webkit-scrollbar { width: 5px; }
+  .nav::-webkit-scrollbar-thumb { background: #262c3b; border-radius: 6px; }
+  .nav-group { margin-top: 16px; }
+  .nav-group-title { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; font-weight: 650; padding: 0 10px 7px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; padding: 8px 10px;
+    border-radius: 7px; color: #a8b1c3; background: transparent; border: 1px solid transparent;
+    text-align: left; cursor: pointer; font-size: 12.5px; margin: 1px 0;
+  }
+  .nav-item:hover { background: #141822; color: var(--text); }
+  .nav-item.sub { padding-left: 26px; font-size: 12px; color: #939db0; }
+  .nav-item.active { background: #181d29; border-color: #222838; color: #fff; }
+  .nav-item .ico { width: 16px; text-align: center; color: #6d778c; flex: 0 0 16px; font-size: 11px; }
+  .nav-item.active .ico { color: var(--accent); }
+  .nav-box { background: #0f1219; border: 1px solid #1b202c; border-radius: 9px; padding: 4px; margin: 3px 0; }
+  .nav-box .nav-item:hover { background: #161b26; }
+  .sidebar-footer { border-top: 1px solid #191c26; padding: 11px 13px; display: flex; align-items: center; gap: 9px; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: #242b3a; color: #e6ebf5; display: grid; place-items: center; font-size: 10px; font-weight: 700; flex: 0 0 32px; }
+  .user-meta { min-width: 0; }
+  .user-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .user-tag { display: inline-block; margin-top: 2px; font-size: 10px; color: var(--muted); border: 1px solid #293245; border-radius: 10px; padding: 0 6px; }
+
+  /* Workspace / topbar */
+  .workspace { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; height: 100vh; }
+  .topbar {
+    height: 52px; flex: 0 0 52px; border-bottom: 1px solid #191c26;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 22px; gap: 16px;
+    background: #0b0d12;
+  }
+  .crumb { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--muted); min-width: 0; }
+  .crumb strong { color: var(--text); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumb-sep { color: var(--dim); }
+  .top-actions { display: flex; align-items: center; gap: 7px; }
+  .searchbox {
+    display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 10px;
+    background: #11141c; border: 1px solid var(--border); border-radius: 8px; min-width: 240px;
+  }
+  .searchbox:focus-within { border-color: #3958c7; box-shadow: 0 0 0 2px rgba(79, 125, 255, .12); }
+  .searchbox input { background: transparent; border: 0; outline: none; color: var(--text); width: 100%; font-size: 12px; }
+  .searchbox input::placeholder { color: var(--dim); }
+  .kbd { font-size: 10px; color: var(--muted); border: 1px solid #2b3242; background: #0d1016; border-radius: 4px; padding: 1px 5px; white-space: nowrap; }
+  .icon-btn {
+    height: 34px; min-width: 34px; border: 0; background: transparent; color: #8c96a9; border-radius: 7px;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; position: relative; padding: 0 8px;
+  }
+  .icon-btn:hover { background: #161b25; color: var(--text); }
+  .bell-badge {
+    position: absolute; top: 3px; right: 2px; min-width: 15px; height: 15px; padding: 0 4px; border-radius: 9px;
+    background: #2a3143; color: #dfe6f4; font-size: 9px; font-weight: 700; display: grid; place-items: center;
+  }
+  .feedback-btn { height: 32px; border: 1px solid #30384a; background: #1a1f2b; color: var(--text); border-radius: 7px; padding: 0 13px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .feedback-btn:hover { background: #212838; }
+
+  .content { flex: 1 1 auto; overflow-y: auto; padding: 18px 24px 46px; scroll-behavior: smooth; }
+  .content::-webkit-scrollbar { width: 9px; }
+  .content::-webkit-scrollbar-thumb { background: #272e3f; border-radius: 8px; }
+  .inner { max-width: 1580px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+  /* Common */
+  .section-title { font-size: 18px; font-weight: 650; letter-spacing: -.2px; margin: 0 0 10px; }
+  .section-title .accent, .sub-title .accent { color: #6b93ff; }
+  .sub-title { font-size: 15px; font-weight: 650; margin: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: 11.5px; }
+  .spacer { flex: 1 1 auto; }
+  .pill { display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 650; padding: 2px 7px; border-radius: 5px; border: 1px solid #2b3344; color: #a9b3c6; background: #10141c; white-space: nowrap; }
+  .pill.soft { color: #9aa7c0; border-color: #262e3f; background: #11151e; font-weight: 600; }
+  .pill.high, .pill.red { color: var(--red); border-color: rgba(255,107,107,.32); background: var(--red-soft); }
+  .pill.med, .pill.amber { color: var(--amber); border-color: rgba(251,191,36,.28); background: var(--amber-soft); }
+  .pill.low, .pill.green { color: var(--green); border-color: rgba(52,211,153,.28); background: var(--green-soft); }
+  .pill.info, .pill.blue { color: #8fb2ff; border-color: rgba(79,125,255,.30); background: var(--accent-soft); }
+
+  .btn {
+    height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid #30384a; background: #171c27;
+    color: var(--text); cursor: pointer; font-size: 11.5px; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
+  }
+  .btn:hover { background: #1e2534; border-color: #3d4860; }
+  .btn.primary { background: var(--accent-2); border-color: #5a84ff; color: #fff; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: #171c27; color: var(--text); }
+  .btn.small { height: 28px; padding: 0 10px; font-size: 11px; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .select {
+    height: 32px; border: 1px solid #2a3141; border-radius: 7px; background: #10141c;
+    color: #dbe2ef; padding: 0 24px 0 9px; outline: none; font-size: 11.5px; max-width: 240px;
+  }
+  .select:focus { border-color: var(--accent); }
+  .select.small { height: 30px; }
+
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden; border: 1px solid #232836; border-radius: 14px;
+    background: radial-gradient(900px 260px at 85% -20%, rgba(79,125,255,.14), transparent 60%), linear-gradient(180deg, #14161e 0%, #0f1118 100%);
+    padding: 18px 22px 16px;
+  }
+  .hero-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+  .hero-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; color: #b7c0d2; }
+  .game-dot { color: #ff6b6b; font-size: 11px; }
+  .mini-copy { background: transparent; border: 1px solid #2b3242; color: var(--muted); border-radius: 5px; height: 22px; width: 22px; cursor: pointer; font-size: 11px; }
+  .mini-copy:hover { color: var(--text); border-color: #3c4760; }
+  .dot-sep { color: var(--dim); }
+  .hero-actions-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .hero-main { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; min-height: 116px; }
+  .hero-copy { min-width: 0; flex: 1 1 auto; }
+  .hero-eyebrow { font-size: 10px; text-transform: uppercase; letter-spacing: .13em; color: #7f93c8; font-weight: 700; margin-bottom: 4px; }
+  .hero h1 { font-size: 38px; line-height: 1.05; margin: 0 0 8px; letter-spacing: -1.1px; font-weight: 700; }
+  .hero h1 .accent { color: #6b93ff; }
+  .verdict-bad { color: var(--red); }
+  .verdict-warn { color: var(--amber); }
+  .verdict-good { color: var(--green); }
+  .hero-lead { color: #8f99ad; font-size: 12px; margin: 0 0 12px; max-width: 660px; }
+  .hero-stats { display: flex; gap: 42px; flex-wrap: wrap; margin-top: 8px; }
+  .hero-stat .v { font-size: 15px; font-weight: 650; color: #f2f5fb; margin-bottom: 1px; }
+  .hero-stat .k { font-size: 11px; color: var(--muted); }
+  .hero-art { display: grid; grid-template-columns: repeat(20, 9px); grid-auto-rows: 9px; gap: 3px; padding: 6px 26px 0 10px; transform: rotate(-5deg); opacity: .9; flex: 0 0 auto; }
+  .hero-art .px { border-radius: 2px; background: #4f586c; opacity: .48; }
+  .hero-art .px.bright { background: #b4bfd4; opacity: .68; }
+  .hero-art .px.red { background: #d8525f; opacity: .84; }
+  .hero-progress { margin-top: 12px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 5px; }
+  .progress-track { height: 4px; background: #1c2230; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-2), #79a0ff); width: 0%; transition: width .2s ease; }
+  .hero-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .hero-chip { font-size: 10.5px; font-weight: 600; padding: 2px 8px; border-radius: 5px; border: 1px solid #293145; background: #10141c; color: #9aa6bc; }
+  .hero-chip.red { color: var(--red); border-color: rgba(255,107,107,.30); background: var(--red-soft); }
+  .hero-chip.amber { color: var(--amber); border-color: rgba(251,191,36,.28); background: var(--amber-soft); }
+  .hero-chip.green { color: var(--green); border-color: rgba(52,211,153,.28); background: var(--green-soft); }
+  .hero-chip.blue { color: #8fb2ff; border-color: rgba(79,125,255,.30); background: var(--accent-soft); }
+
+  .result-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: -4px; }
+  .risk-cluster { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .risk-pill { background: var(--accent-2); color: #fff; border-radius: 6px; padding: 5px 9px; font-size: 11px; font-weight: 650; }
+  .risk-level { border: 1px solid #3b3340; background: #19151b; color: var(--muted); border-radius: 6px; padding: 4px 8px; font-size: 10.5px; font-weight: 600; }
+  .risk-level.high { color: var(--red); border-color: rgba(255,107,107,.32); background: var(--red-soft); }
+  .risk-level.med { color: var(--amber); border-color: rgba(251,191,36,.28); background: var(--amber-soft); }
+  .risk-level.low { color: var(--green); border-color: rgba(52,211,153,.26); background: var(--green-soft); }
+
+  /* Steps */
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid #1c202b; }
+  .panel-head.compact { padding: 10px 14px 8px; border-bottom: 0; align-items: baseline; }
+  .panel-head.compact .section-title { margin: 0; font-size: 14px; }
+  .head-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .steps-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px; padding: 0 14px 12px; }
+  .step-chip { display: flex; align-items: center; gap: 7px; min-width: 0; border: 1px solid #1f2431; background: #0f1219; border-radius: 8px; padding: 8px 9px; }
+  .step-dot { width: 23px; height: 23px; flex: 0 0 23px; border-radius: 6px; display: grid; place-items: center; font-size: 10px; font-weight: 700; border: 1px solid #2a3142; background: #151a24; color: #77829a; }
+  .step-chip.done { border-color: #1d3035; background: #0f181a; }
+  .step-chip.done .step-dot { color: var(--green); border-color: rgba(52,211,153,.28); background: var(--green-soft); }
+  .step-chip.active { border-color: #2d4b8f; background: linear-gradient(180deg, rgba(52,86,164,.22), #101827); }
+  .step-chip.active .step-dot { color: #fff; border-color: #5a84ff; background: var(--accent-2); }
+  .step-name { display: block; font-size: 11.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-hint { display: block; font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .step-chip > span:last-child { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* Overview */
+  .overview-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 9px; }
+  .ov-card { background: var(--panel-2); border: 1px solid #1e2330; border-radius: 10px; padding: 11px 12px; min-width: 0; }
+  .ov-label { font-size: 10.5px; color: var(--muted); margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-value { font-size: 12.5px; font-weight: 650; color: #eff2f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-value.accent { color: #82a5ff; }
+  .ov-value.red { color: var(--red); }
+  .ov-value.amber { color: var(--amber); }
+
+  /* Details tabs */
+  .details-panel { overflow: hidden; }
+  .tabs { display: flex; align-items: center; gap: 5px; padding: 9px 14px; border-bottom: 1px solid #1c202b; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border: 1px solid transparent; background: transparent; color: #98a2b6; border-radius: 7px; cursor: pointer; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+  .tab:hover { background: #171c27; color: var(--text); }
+  .tab.active { background: var(--accent-2); border-color: #5a84ff; color: #fff; }
+  .tab-badge, .tab-count { font-size: 9.5px; font-weight: 700; border-radius: 9px; padding: 1px 5px; background: rgba(255,255,255,.10); color: inherit; }
+  .tab:not(.active) .tab-badge { background: #202839; color: #cbd5e8; }
+  .tab-panel { padding: 14px 16px 16px; }
+
+  /* Two-pane lists */
+  .split { display: flex; min-height: 460px; gap: 0; }
+  .cats { width: 206px; flex: 0 0 206px; border-right: 1px solid #1d212c; padding: 2px 12px 2px 0; }
+  .cats-title { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); letter-spacing: .06em; font-weight: 650; padding: 0 8px 8px; }
+  .cat-list { display: flex; flex-direction: column; gap: 2px; }
+  .cat-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid transparent; background: transparent; color: #9aa5b9; text-align: left; border-radius: 6px; padding: 7px 8px; cursor: pointer; font-size: 11.5px; width: 100%; }
+  .cat-btn:hover { background: #171c27; color: var(--text); }
+  .cat-btn.active { background: #1a2333; border-color: #263552; color: #fff; }
+  .cat-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 6px; background: #586279; }
+  .cat-btn.active .cat-dot { background: #6b93ff; }
+  .cat-count { color: #6b768b; font-size: 10.5px; }
+  .cat-btn.active .cat-count { color: #8fb2ff; }
+  .split-main { flex: 1 1 auto; min-width: 0; padding-left: 14px; display: flex; flex-direction: column; min-height: 0; }
+  .filters { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+  .filters.compact { margin-bottom: 8px; }
+  .filter-search { display: flex; align-items: center; gap: 7px; height: 32px; border: 1px solid #2a3141; border-radius: 7px; background: #10141c; padding: 0 9px; color: var(--dim); flex: 1 1 190px; min-width: 150px; }
+  .filter-search.wide { flex: 1 1 300px; }
+  .filter-search:focus-within { border-color: #3958c7; }
+  .filter-search input { background: transparent; border: 0; outline: none; color: var(--text); width: 100%; font-size: 11.5px; }
+  .filter-search input::placeholder { color: var(--dim); }
+  .split-body { display: flex; gap: 12px; min-height: 0; flex: 1 1 auto; }
+  .list-pane { flex: 1 1 54%; min-width: 0; display: flex; flex-direction: column; min-height: 0; }
+  .list-head { display: flex; justify-content: space-between; gap: 10px; font-size: 10.5px; margin-bottom: 6px; padding: 0 2px; }
+  .list-scroll { display: flex; flex-direction: column; gap: 6px; max-height: 540px; overflow-y: auto; padding-right: 4px; scrollbar-width: thin; scrollbar-color: #2a3142 transparent; }
+  .list-scroll.tall { max-height: 580px; }
+  .list-scroll::-webkit-scrollbar { width: 6px; }
+  .list-scroll::-webkit-scrollbar-thumb { background: #2a3142; border-radius: 6px; }
+  .row-item { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: #0f1219; border: 1px solid #1f2432; border-radius: 9px; padding: 9px 10px; cursor: pointer; color: inherit; transition: border-color .12s ease, background .12s ease; }
+  .row-item:hover { background: #121722; border-color: #2a3346; }
+  .row-item.selected { background: linear-gradient(90deg, rgba(47,78,167,.26), rgba(17,21,31,.92)); border-color: #2e4a8f; }
+  .row-ico { width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center; border-radius: 6px; border: 1px solid #2a3142; background: #151a25; color: #808ba0; font-size: 11px; font-weight: 700; margin-top: 1px; }
+  .row-ico.high { color: var(--red); border-color: rgba(255,107,107,.3); background: var(--red-soft); }
+  .row-ico.med { color: var(--amber); border-color: rgba(251,191,36,.26); background: var(--amber-soft); }
+  .row-ico.low { color: var(--green); border-color: rgba(52,211,153,.25); background: var(--green-soft); }
+  .row-ico.info { color: #8fb2ff; border-color: rgba(79,125,255,.26); background: var(--accent-soft); }
+  .row-main { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 3px; }
+  .row-title { font-size: 12px; font-weight: 650; color: #eef2f9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-badges { display: flex; flex-wrap: wrap; gap: 4px; }
+  .row-path { font-size: 10.5px; color: #8795ad; font-family: var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
+  .row-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+  .row-time { color: #6f7b91; font-size: 10px; font-family: var(--mono); }
+  .detail-pane { flex: 1 1 46%; min-width: 0; background: #0d1016; border: 1px solid #1d222e; border-radius: 10px; padding: 14px; overflow-y: auto; max-height: 590px; scrollbar-width: thin; scrollbar-color: #2a3142 transparent; }
+  .detail-pane::-webkit-scrollbar { width: 6px; }
+  .detail-pane::-webkit-scrollbar-thumb { background: #2a3142; border-radius: 6px; }
+  .detail-empty { color: #687389; font-size: 11.5px; display: flex; align-items: center; justify-content: center; min-height: 180px; text-align: center; padding: 20px; }
+  .detail-head { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 10px; }
+  .detail-head .row-ico { width: 28px; height: 28px; flex-basis: 28px; font-size: 12px; }
+  .detail-title-wrap { min-width: 0; }
+  .detail-title { font-size: 13.5px; font-weight: 650; color: #f1f4fa; word-break: break-word; }
+  .detail-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .detail-badges { display: flex; flex-wrap: wrap; gap: 5px; margin: 0 0 12px; }
+  .detail-rows { display: flex; flex-direction: column; gap: 8px; }
+  .detail-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px; padding-bottom: 7px; border-bottom: 1px solid #191e29; }
+  .detail-row:last-child { border-bottom: 0; }
+  .detail-k { color: #728097; font-size: 10.5px; padding-top: 1px; }
+  .detail-v { color: #c9d3e5; font-size: 11.5px; word-break: break-word; white-space: pre-wrap; }
+  .detail-v.mono { font-family: var(--mono); font-size: 10.5px; color: #aebbd2; }
+  .detail-section-label { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #6b7890; font-weight: 700; margin: 12px 0 6px; }
+  .note-box { border: 1px solid #243047; background: #101522; border-radius: 8px; padding: 9px 10px; color: #9eb0d0; font-size: 11px; margin-top: 10px; }
+  .pager { display: flex; justify-content: center; padding-top: 9px; }
+  .empty { border: 1px dashed #293145; border-radius: 9px; padding: 26px 14px; text-align: center; color: #7f8ba2; display: flex; flex-direction: column; gap: 4px; font-size: 11.5px; }
+  .empty strong { color: #dce4f3; font-size: 12.5px; }
+
+  /* Activity */
+  .activity-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+  .activity-tabs { padding: 0 0 10px; border-bottom: 0; gap: 5px; }
+  .atab { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px; border: 1px solid #222938; background: #10141c; color: #97a3b8; border-radius: 7px; cursor: pointer; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .atab:hover { border-color: #34405a; color: var(--text); }
+  .atab.active { background: var(--accent-2); border-color: #5a84ff; color: #fff; }
+  .atab .tab-count { background: rgba(255,255,255,.10); }
+  .atab:not(.active) .tab-count { background: #1b2333; color: #c3cee3; }
+  .activity-body { min-height: 500px; }
+
+  /* Evidence / accounts */
+  .coming-card { background: #0f1219; border: 1px solid #1f2532; border-radius: 10px; padding: 22px; max-width: 780px; margin: 4px auto; text-align: center; }
+  .coming-icon { width: 42px; height: 42px; display: grid; place-items: center; margin: 0 auto 10px; border-radius: 10px; background: #172034; border: 1px solid #283653; color: #8fb2ff; font-size: 18px; }
+  .coming-card h3 { margin: 0 0 6px; font-size: 15px; }
+  .coming-card p { color: var(--muted); font-size: 12px; max-width: 540px; margin: 0 auto 14px; }
+  .mini-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; text-align: left; }
+  .mini-card { background: #11151e; border: 1px solid #202636; border-radius: 8px; padding: 9px 10px; min-width: 0; }
+  .mini-k { font-size: 10px; color: var(--muted); margin-bottom: 3px; }
+  .mini-v { font-size: 11.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .evidence-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .evidence-card { background: #0f1219; border: 1px solid #1f2532; border-radius: 10px; padding: 13px 14px; min-width: 0; }
+  .evidence-card h4 { margin: 0 0 8px; font-size: 12.5px; font-weight: 650; display: flex; align-items: center; gap: 7px; }
+  .evidence-card .ev-item { border-top: 1px solid #1b202b; padding: 7px 0; font-size: 11px; }
+  .evidence-card .ev-item:first-of-type { border-top: 0; padding-top: 0; }
+  .ev-name { color: #e7edf8; font-weight: 600; }
+  .ev-detail { color: #8f9bb0; margin-top: 2px; word-break: break-word; }
+  .ev-path { color: #7e8eaa; font-family: var(--mono); font-size: 10px; margin-top: 2px; word-break: break-all; }
+  .shot-img { width: 100%; max-height: 420px; object-fit: contain; border-radius: 8px; border: 1px solid #222a38; background: #080a0e; display: block; margin-bottom: 8px; }
+
+  .pagefoot { color: #667188; font-size: 10.5px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 2px 2px 4px; }
+  .toast { position: fixed; right: 20px; bottom: 20px; background: #171e2b; border: 1px solid #344057; color: #eef2f9; border-radius: 9px; padding: 9px 13px; font-size: 11.5px; box-shadow: 0 12px 32px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transform: translateY(8px); transition: all .18s ease; z-index: 99; max-width: 380px; }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 1320px) {
+    .overview-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .steps-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .searchbox { min-width: 190px; }
+  }
+  @media (max-width: 1080px) {
+    .sidebar { width: 198px; flex-basis: 198px; }
+    .hero-art { grid-template-columns: repeat(20, 7px); grid-auto-rows: 7px; padding-right: 6px; opacity: .72; }
+    .split { flex-direction: column; }
+    .cats { width: auto; flex-basis: auto; border-right: 0; border-bottom: 1px solid #1d212c; padding: 0 0 10px; margin-bottom: 10px; }
+    .cat-list { flex-direction: row; flex-wrap: wrap; }
+    .cat-btn { width: auto; }
+    .split-main { padding-left: 0; }
+    .split-body { flex-direction: column; }
+    .detail-pane { max-height: 360px; }
+    .evidence-grid { grid-template-columns: 1fr; }
+    .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 780px) {
+    .sidebar { display: none; }
+    .hero-art { display: none; }
+    .content { padding: 12px; }
+    .topbar { padding: 0 12px; }
+    .searchbox { min-width: 0; width: 140px; }
+    .searchbox .kbd, .feedback-btn { display: none; }
+    .hero h1 { font-size: 31px; }
+    .hero-stats { gap: 20px; }
+    .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .steps-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row-side .row-time { display: none; }
+    .detail-pane { padding: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="mark">(*&gt;</span>
+      <span class="name">ocean</span>
+    </div>
+    <nav class="nav" id="sideNav">
+      <button class="nav-item active" data-nav="home"><span class="ico">▦</span>Dashboard</button>
+      <div class="nav-group">
+        <div class="nav-group-title">Services</div>
+        <div class="nav-box">
+          <button class="nav-item" data-nav="scan"><span class="ico">◈</span>Scanner</button>
+          <button class="nav-item sub" data-nav="scan"><span class="ico">⌖</span>Pins</button>
+          <button class="nav-item sub" data-nav="logs"><span class="ico">▤</span>Detections</button>
+        </div>
+        <button class="nav-item" data-nav="logs"><span class="ico">▥</span>Database</button>
+        <div class="nav-box">
+          <button class="nav-item" data-nav="scan"><span class="ico">◉</span>Anti-cheat</button>
+          <button class="nav-item sub" data-nav="activity"><span class="ico">◉</span>👀 Activity</button>
+        </div>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Support</div>
+        <button class="nav-item" data-nav="external"><span class="ico">▣</span>Tickets</button>
+      </div>
+      <div class="nav-group">
+        <div class="nav-group-title">Others</div>
+        <div class="nav-box">
+          <button class="nav-item" data-nav="external"><span class="ico">◈</span>Resources</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">▦</span>Pricing</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">☆</span>Leaderboard</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">⇩</span>Download</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">▤</span>Documentation</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">▥</span>Changelogs</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">▧</span>Banner generator</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">▤</span>Terms of Service</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">▣</span>Privacy Policy</button>
+          <button class="nav-item sub" data-nav="external"><span class="ico">⚖</span>Legal</button>
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="avatar">OC</div>
+      <div class="user-meta">
+        <div class="user-name">Ocean Local</div>
+        <span class="user-tag">Local only</span>
+      </div>
+    </div>
+  </aside>
+
+  <div class="workspace">
+    <header class="topbar">
+      <div class="crumb"><span>Scan result</span><span class="crumb-sep">/</span><strong id="crumbStatus">Ready</strong></div>
+      <div class="top-actions">
+        <label class="searchbox">
+          <span style="color:var(--dim)">⌕</span>
+          <input id="globalSearch" type="search" placeholder="Search players, pins" autocomplete="off">
+          <span class="kbd">Ctrl K</span>
+        </label>
+        <button class="icon-btn" id="flagBtn" title="High severity logs">⚑</button>
+        <button class="icon-btn" id="themeBtn" title="Theme">☾</button>
+        <button class="icon-btn" id="bellBtn" title="Detections">🔔<span class="bell-badge" id="bellBadge">0</span></button>
+        <button class="feedback-btn" id="feedbackBtn">Feedback</button>
+      </div>
+    </header>
+
+    <main class="content" id="content">
+      <div class="inner">
+        <section class="hero" id="hero">
+          <div class="hero-top">
+            <div class="hero-meta">
+              <span class="game-dot" id="heroGameDot">●</span>
+              <strong id="heroMetaTitle">Ocean local scan</strong>
+              <button class="mini-copy" id="copyPinBtn" title="Copy scan summary">⧉</button>
+              <span class="dot-sep">·</span>
+              <span id="heroProfile">Local profile</span>
+              <span class="pill soft" id="heroSelf">Private</span>
+              <span class="pill soft" id="heroVisibility">Local only</span>
+            </div>
+            <div class="hero-actions-top">
+              <select class="select small" id="scanGame" title="Target game">
+                <option value="all">All Games</option>
+                <option>FiveM</option><option>RedM</option><option>AltV</option><option>RageMP</option>
+                <option>SanAndreas</option><option>DayZ</option><option>SCUM</option><option>Roblox</option>
+                <option>Rust</option><option>Hytale</option><option>Minecraft</option><option>Bedrock</option>
+                <option>Cod</option><option>FreeFire</option>
+              </select>
+              <button class="btn primary" id="runBtn">Run Scan</button>
+              <button class="btn" id="refreshBtn">Refresh</button>
+            </div>
+          </div>
+
+          <div class="hero-main">
+            <div class="hero-copy">
+              <div class="hero-eyebrow" id="heroEyebrow">LOCAL SCAN SESSION</div>
+              <h1 id="heroTitle">Ready to <span class="accent">scan</span></h1>
+              <p class="hero-lead" id="heroLead">Choose a target game and start a local scan. Every finding is stored on this PC and shown here automatically.</p>
+              <div class="hero-stats" id="heroStats"></div>
+            </div>
+            <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+          </div>
+
+          <div class="hero-progress" id="heroProgressWrap" hidden>
+            <div class="progress-label"><span id="factStage">Preparing scan</span><span id="factProgress">0%</span></div>
+            <div class="progress-track"><div class="progress-fill" id="heroProgress"></div></div>
+          </div>
+          <div class="hero-chips" id="heroTags"></div>
+        </section>
+
+        <div class="result-actions">
+          <div class="risk-cluster">
+            <span class="risk-pill" id="riskPill">Player risk 0%</span>
+            <span class="risk-level" id="riskLevel">No analysis yet</span>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" id="reportBtn">⚑ Report Scan</button>
+          <button class="btn primary" id="exportBtn">⇩ Export</button>
+        </div>
+
+        <section class="panel" id="stepsSection">
+          <div class="panel-head compact">
+            <h2 class="section-title">Scan <span class="accent">steps</span></h2>
+            <span class="muted small" id="stepsSummary">Not started</span>
+          </div>
+          <div class="steps-row" id="stepsCard"></div>
+        </section>
+
+        <section id="overviewSection">
+          <h2 class="section-title">Session <span class="accent">Overview</span></h2>
+          <div class="overview-grid">
+            <div class="ov-card"><div class="ov-label">Boot Time</div><div class="ov-value" id="ovBoot">—</div></div>
+            <div class="ov-card"><div class="ov-label">Selected Scan</div><div class="ov-value" id="ovScan">—</div></div>
+            <div class="ov-card"><div class="ov-label">Game</div><div class="ov-value" id="ovGame">—</div></div>
+            <div class="ov-card"><div class="ov-label">Findings</div><div class="ov-value red" id="ovFindings">0</div></div>
+            <div class="ov-card"><div class="ov-label">Activity Logs</div><div class="ov-value accent" id="ovActivity">0</div></div>
+            <div class="ov-card"><div class="ov-label">Storage</div><div class="ov-value" id="ovStorage">Local SQLite</div></div>
+            <div class="ov-card"><div class="ov-label">Server</div><div class="ov-value accent" id="ovServer">127.0.0.1</div></div>
+          </div>
+        </section>
+
+        <section class="panel details-panel" id="detailsSection">
+          <div class="panel-head">
+            <h2 class="section-title" style="margin:0">Scan <span class="accent">details</span></h2>
+            <div class="head-chips">
+              <span class="pill soft" id="detailsCount">0 logs</span>
+              <span class="pill soft" id="detailsActivityCount">0 activity</span>
+            </div>
+          </div>
+          <div class="tabs" id="mainTabs" role="tablist">
+            <button class="tab active" data-tab="logs" type="button">▤ All logs <span class="tab-badge" id="tabLogsBadge">0</span></button>
+            <button class="tab" data-tab="accounts" type="button">👤 Accounts</button>
+            <button class="tab" data-tab="activity" type="button">▥ Activity <span class="tab-badge" id="tabActivityBadge">0</span></button>
+            <button class="tab" data-tab="evidence" type="button">▣ Evidence</button>
+            <div class="spacer"></div>
+            <span class="muted small">Scan <span id="detailsScanId">—</span> · local only</span>
+          </div>
+
+          <div class="tab-panel" id="panel-logs">
+            <div class="split">
+              <aside class="cats">
+                <div class="cats-title"><span>CATEGORIES</span><span id="catTotal">0</span></div>
+                <div id="catList" class="cat-list"></div>
+              </aside>
+              <div class="split-main">
+                <div class="filters">
+                  <label class="filter-search">⌕ <input id="filterSearch" type="search" placeholder="Search detections, paths, hashes, details..." autocomplete="off"></label>
+                  <select class="select" id="filterScan" title="Scan history"><option value="latest">Latest scan</option></select>
+                  <select class="select" id="filterGame" title="Game"><option value="">All games</option></select>
+                  <select class="select" id="filterSeverity" title="Severity">
+                    <option value="">All severities</option>
+                    <option>Critical</option><option>High</option><option>Medium</option><option>Low</option>
+                  </select>
+                  <select class="select" id="filterCategory" title="Category"><option value="">All categories</option></select>
+                  <button class="btn ghost" id="clearFilters" type="button">Clear</button>
+                </div>
+                <div class="split-body">
+                  <div class="list-pane">
+                    <div class="list-head"><span id="findingsSub">No findings yet</span><span id="filteredCount"></span></div>
+                    <div class="list-scroll" id="findingsList"></div>
+                    <div class="empty" id="findingsEmpty" style="display:none"><strong>No findings</strong><span>Run a scan or change the current filters.</span></div>
+                    <div class="pager" id="findingsPager" style="display:none"><button class="btn ghost small" id="loadMoreFindings" type="button">Show more</button></div>
+                  </div>
+                  <aside class="detail-pane" id="findingDetail"><div class="detail-empty">Select a detection log to inspect its details.</div></aside>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-accounts" hidden>
+            <div class="coming-card">
+              <div class="coming-icon">👤</div>
+              <h3>Local-only accounts</h3>
+              <p>This clean-room replica never reads Discord, Steam, or game account credentials and never performs online lookups. Only local scan artifacts are shown.</p>
+              <div class="mini-grid" id="accountsFacts"></div>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-activity" hidden>
+            <div class="activity-head">
+              <div>
+                <h3 class="sub-title">PC <span class="accent">Activity</span></h3>
+                <p class="muted small" style="margin:4px 0 0" id="activitySub">Evidence collected during the selected scan.</p>
+              </div>
+              <span class="pill soft">Local evidence</span>
+            </div>
+            <div class="tabs activity-tabs" id="activityTabs"></div>
+            <div class="filters compact">
+              <label class="filter-search wide">⌕ <input id="activitySearch" type="search" placeholder="Search activity, paths, commands, details..." autocomplete="off"></label>
+              <select class="select" id="activitySeverity" title="State">
+                <option value="">All states</option>
+                <option>High</option><option>Medium</option><option>Suspicious</option><option>Info</option>
+              </select>
+              <button class="btn ghost" id="clearActivityFilters" type="button">Clear</button>
+            </div>
+            <div class="split-body activity-body">
+              <div class="list-pane">
+                <div class="list-head"><span id="activitySubCount">0 entries</span><span id="activityFilteredCount"></span></div>
+                <div class="list-scroll tall" id="activityList"></div>
+                <div class="empty" id="activityEmpty" style="display:none"><strong>No activity entries</strong><span>Try another activity tab or clear the search.</span></div>
+                <div class="pager" id="activityPager" style="display:none"><button class="btn ghost small" id="loadMoreActivity" type="button">Show more</button></div>
+              </div>
+              <aside class="detail-pane" id="activityDetail"><div class="detail-empty">Select an activity entry to inspect it.</div></aside>
+            </div>
+          </div>
+
+          <div class="tab-panel" id="panel-evidence" hidden>
+            <div class="evidence-grid" id="evidenceGrid"></div>
+          </div>
+        </section>
+
+        <footer class="pagefoot">
+          <span>Ocean clean-room local dashboard — 127.0.0.1 only · current boot session only · history clears on reboot</span>
+          <span id="serverMeta"></span>
+        </footer>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const state = {
+    stats: {}, scans: [], findings: [], activity: [],
+    findingsLoaded: false,
+    findingById: new Map(), activityById: new Map(),
+    scanning: false, scanRequestActive: false, cooldownUntil: 0, maxSeenProgress: 0,
+    selectedScan: 'latest', tab: 'logs', activityTab: 'All',
+    filters: { search: '', game: '', severity: '', category: '' },
+    activitySearch: '', activitySeverity: '',
+    findingsShown: 60, activityShown: 60,
+    selectedFindingId: null, selectedActivityId: null,
+    toastTimer: null
+  };
+  const SEV_NAMES = { high: 'High', med: 'Medium', low: 'Low', info: 'Info' };
+  const ACTIVITY_ORDER = ['All', 'System', 'Recording', 'Processes', 'Modules', 'Startup', 'Scheduled Tasks', 'Prefetch', 'ShimCache', 'Amcache', 'Registry Hive', 'Event Logs', 'USN', 'MFT', 'SRUM', 'PE', 'Memory', 'PowerShell', 'JARs', 'Java Analysis', 'Java Connections', 'X-Ray', 'Game', 'YARA', 'Lua', 'Services', 'USB', 'Anti-VM', 'Accounts', 'Compilation Dates', 'Evidence'];
+  const ACTIVITY_LABELS = {
+    'All': 'All activity', 'System': 'System', 'Recording': 'Recording Data', 'Processes': 'Processes',
+    'Modules': 'Modules', 'Startup': 'Startup', 'Scheduled Tasks': 'Scheduled Tasks', 'Prefetch': 'Prefetch',
+    'ShimCache': 'ShimCache', 'Amcache': 'Amcache', 'Registry Hive': 'Registry Hives', 'Event Logs': 'Event Logs', 'USN': 'USN Journal',
+    'MFT': 'MFT Records', 'SRUM': 'SRUM / ESE', 'PE': 'PE Analysis', 'Memory': 'Process Memory',
+    'PowerShell': 'PowerShell', 'JARs': 'JAR Modules', 'Java Analysis': 'Java Analysis',
+    'Java Connections': 'Java Connections', 'X-Ray': 'X-Ray Packs', 'Game': 'Game Profiles',
+    'YARA': 'YARA Rules', 'Lua': 'Lua Scripts', 'Services': 'Services', 'USB': 'USB History',
+    'Anti-VM': 'Anti-VM', 'Accounts': 'Accounts', 'Compilation Dates': 'Compilation Dates', 'Evidence': 'Evidence'
+  };
+
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function sevKey(s) {
+    s = String(s || '').toLowerCase();
+    if (s === 'critical' || s === 'high') return 'high';
+    if (s === 'medium' || s === 'med' || s === 'suspicious') return 'med';
+    if (s === 'low') return 'low';
+    return 'info';
+  }
+  function sevName(s) {
+    const raw = String(s || '');
+    if (!raw) return 'Info';
+    const low = raw.toLowerCase();
+    if (low === 'critical') return 'Critical';
+    if (low === 'high') return 'High';
+    if (low === 'medium') return 'Medium';
+    if (low === 'suspicious') return 'Suspicious';
+    if (low === 'low') return 'Low';
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  }
+  function actSevKey(s) {
+    const low = String(s || '').toLowerCase();
+    if (low === 'high' || low === 'critical' || low === 'suspicious') return 'high';
+    if (low === 'medium') return 'med';
+    if (low === 'low') return 'low';
+    return 'info';
+  }
+  function fmtElapsed(sec) {
+    sec = Math.max(0, Number(sec) || 0);
+    const m = Math.floor(sec / 60), s = sec % 60;
+    return m + ':' + String(s).padStart(2, '0');
+  }
+  function parseLocalTime(s) {
+    if (!s) return null;
+    const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):(\d{2})/);
+    if (!m) return null;
+    return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+  }
+  function timeAgo(s) {
+    const d = parseLocalTime(s);
+    if (!d) return s || '—';
+    const sec = Math.max(0, Math.floor((Date.now() - d.getTime()) / 1000));
+    if (sec < 5) return 'just now';
+    if (sec < 60) return sec + 's ago';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + 'm ago';
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr + 'h ago';
+    return Math.floor(hr / 24) + 'd ago';
+  }
+  function scanDuration(sc) {
+    if (!sc) return '—';
+    const a = parseLocalTime(sc.started), b = parseLocalTime(sc.finished);
+    if (!a || !b) return '—';
+    const sec = Math.max(0, Math.floor((b.getTime() - a.getTime()) / 1000));
+    if (sec < 60) return sec + 's';
+    return Math.floor(sec / 60) + 'm ' + String(sec % 60).padStart(2, '0') + 's';
+  }
+  function scanGamesLabel(g) {
+    const parts = String(g || '').split(',').map(s => s.trim()).filter(Boolean);
+    if (parts.length >= 8) return 'All Games';
+    if (parts.length <= 2) return parts.join(' + ') || '—';
+    return parts.slice(0, 2).join(' + ') + ' +' + (parts.length - 2);
+  }
+  function selectedScanSummary() {
+    if (!state.scans || !state.scans.length) return null;
+    if (state.selectedScan === 'latest' || !state.selectedScan) return state.scans[0];
+    return state.scans.find(s => String(s.id) === String(state.selectedScan)) || state.scans[0];
+  }
+  function latestScanSummary() { return state.scans && state.scans.length ? state.scans[0] : null; }
+  function setText(id, v) { const el = $(id); if (el) el.textContent = v; }
+  function setClass(id, cls) { const el = $(id); if (el) el.className = cls; }
+
+  function applyTheme(theme) {
+    if (!theme) return;
+    const accent = theme.MainLogoColor || theme.MainColor;
+    if (accent && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+      document.documentElement.style.setProperty('--accent', accent);
+    }
+  }
+
+  function fillSelect(el, values, allLabel) {
+    if (!el) return;
+    const prev = el.value;
+    el.innerHTML = '<option value="">' + esc(allLabel) + '</option>' + values.map(v =>
+      '<option value="' + esc(v) + '">' + esc(v) + '</option>').join('');
+    if (prev && Array.from(el.options).some(o => o.value === prev)) el.value = prev;
+  }
+
+  function renderHeroArt() {
+    const art = [
+      '.....###....###.....',
+      '...##############...',
+      '..################..',
+      '..####..####..####..',
+      '..####..####..####..',
+      '..################..',
+      '...##############...',
+      '....####....####....',
+      '....####....####....',
+      '...##############...',
+      '..####..####..####..',
+      '..###....##....###..',
+      '....................'
+    ];
+    let html = '';
+    art.forEach((row, r) => {
+      Array.from(row).forEach((ch, c) => {
+        if (ch !== '#') return;
+        const cls = ((r * 7 + c * 5) % 19 === 0) ? 'red' : (((r * 3 + c * 7) % 11 === 0) ? 'bright' : '');
+        html += '<span class="px ' + cls + '" style="grid-column:' + (c + 1) + ';grid-row:' + (r + 1) + '"></span>';
+      });
+    });
+    $('heroArt').innerHTML = html;
+  }
+
+  function renderHero() {
+    const st = state.stats || {};
+    const scanning = !!st.scanning || state.scanRequestActive;
+    const sel = selectedScanSummary();
+    const isLatestSel = state.selectedScan === 'latest' || !state.selectedScan;
+    const cooling = !scanning && Date.now() < (state.cooldownUntil || 0);
+    const gameSel = $('scanGame');
+    const noScanTarget = gameSel && gameSel.value !== 'all' ? gameSel.value : 'All Games';
+
+    if (scanning) {
+      $('heroGameDot').style.color = 'var(--amber)';
+      $('heroMetaTitle').textContent = 'Scan in progress';
+      $('heroEyebrow').textContent = 'LOCAL SCAN IN PROGRESS';
+      $('heroTitle').innerHTML = 'Scanning the <span class="accent">PC</span>';
+      $('heroLead').textContent = 'Ocean is reading the PC. The results open here by themselves when it finishes.';
+      const prog = Math.max(0, Math.min(100, Math.max(Number(st.progress) || 0, state.maxSeenProgress, 8)));
+      $('heroProgressWrap').hidden = false;
+      $('heroProgress').style.width = prog + '%';
+      $('factProgress').textContent = prog + '%';
+      $('factStage').textContent = (st.status || 'Gathering files').replace(/^Starting scan\.\.\.$/, 'Preparing scan');
+      $('heroStats').innerHTML =
+        '<div class="hero-stat"><div class="v">' + esc(fmtElapsed(st.elapsedSeconds)) + '</div><div class="k">Elapsed</div></div>' +
+        '<div class="hero-stat"><div class="v">' + esc(noScanTarget) + '</div><div class="k">Game target</div></div>' +
+        '<div class="hero-stat"><div class="v">Local only</div><div class="k">Data stays on this PC</div></div>';
+      $('crumbStatus').textContent = 'Scanning...';
+    } else if (sel && st.scans > 0) {
+      const fcount = state.findingsLoaded ? state.findings.length : (Number(st.findings) || 0);
+      const high = state.findingsLoaded
+        ? state.findings.filter(f => sevKey(f.severity) === 'high').length
+        : (Number(st.high) || 0);
+      const scanRef = isLatestSel ? 'the latest scan' : ('scan #' + sel.id);
+      let verdict, cls, lead, color, risk = '';
+      if (fcount === 0) {
+        verdict = 'Clean'; cls = 'verdict-good'; color = 'var(--green)';
+        lead = 'No detections or warnings in ' + scanRef + '. Every finding stays stored locally.';
+        risk = 'clean';
+      } else if (high > 0) {
+        verdict = 'Cheating'; cls = 'verdict-bad'; color = 'var(--red)';
+        lead = 'Malicious modifications detected in ' + scanRef + '. Review every captured bypass and cheat finding below.';
+        risk = 'High Risk';
+      } else {
+        verdict = 'Suspicious'; cls = 'verdict-warn'; color = 'var(--amber)';
+        lead = 'Suspicious activity detected in ' + scanRef + '. Review every captured finding below.';
+        risk = 'Medium Risk';
+      }
+      $('heroGameDot').style.color = color;
+      $('heroMetaTitle').textContent = scanGamesLabel(sel.games) + ' · scan #' + sel.id;
+      $('heroEyebrow').textContent = 'SCAN RESULT · SCAN #' + sel.id;
+      $('heroTitle').innerHTML = '<span class="' + cls + '">' + esc(verdict) + '</span>';
+      $('heroLead').textContent = lead;
+      $('heroProgressWrap').hidden = true;
+      $('heroStats').innerHTML =
+        '<div class="hero-stat"><div class="v">' + esc(timeAgo(sel.finished || sel.started)) + '</div><div class="k">Scanned</div></div>' +
+        '<div class="hero-stat"><div class="v">' + esc(scanDuration(sel)) + '</div><div class="k">Duration</div></div>' +
+        '<div class="hero-stat"><div class="v">' + esc(scanGamesLabel(sel.games)) + '</div><div class="k">Game target</div></div>';
+      $('crumbStatus').textContent = verdict + ' · scan #' + sel.id;
+      $('heroTags').innerHTML = [
+        ['#' + sel.id, 'blue'], [fcount + ' finding(s)', ''], [high + ' high / critical', high > 0 ? 'red' : ''],
+        ['Private', ''], ['Local only', ''], ['SQLite', '']
+      ].map(t => '<span class="hero-chip ' + t[1] + '">' + esc(t[0]) + '</span>').join('');
+      const riskScore = Math.min(99, high * 18 + Math.max(0, fcount - high) * 7);
+      setText('riskPill', 'Player risk ' + riskScore + '%');
+      const riskEl = $('riskLevel');
+      riskEl.textContent = risk;
+      riskEl.className = 'risk-level ' + (risk === 'High Risk' ? 'high' : risk === 'Medium Risk' ? 'med' : 'low');
+    } else {
+      $('heroGameDot').style.color = '#7a859b';
+      $('heroMetaTitle').textContent = 'Ocean local scan';
+      $('heroEyebrow').textContent = 'LOCAL SCAN SESSION';
+      $('heroTitle').innerHTML = 'Ready to <span class="accent">scan</span>';
+      $('heroLead').textContent = 'Choose a target game and start a local scan. Every finding is stored on this PC and shown here automatically.';
+      $('heroProgressWrap').hidden = true;
+      $('heroStats').innerHTML =
+        '<div class="hero-stat"><div class="v">Not scanned yet</div><div class="k">Scanned</div></div>' +
+        '<div class="hero-stat"><div class="v">—</div><div class="k">Duration</div></div>' +
+        '<div class="hero-stat"><div class="v">' + esc(noScanTarget) + '</div><div class="k">Game target</div></div>';
+      $('heroTags').innerHTML = [['Ready', 'blue'], ['Local only', ''], ['Private', ''], ['SQLite', '']]
+        .map(t => '<span class="hero-chip ' + t[1] + '">' + esc(t[0]) + '</span>').join('');
+      $('crumbStatus').textContent = 'Ready';
+      setText('riskPill', 'Player risk 0%');
+      const riskEl = $('riskLevel');
+      riskEl.textContent = 'No analysis yet'; riskEl.className = 'risk-level';
+    }
+    $('runBtn').disabled = scanning || cooling;
+    $('runBtn').textContent = scanning ? 'Scanning...' : (cooling ? 'Scan complete' : 'Run Scan');
+    const badgeCount = sel
+      ? (state.findingsLoaded ? state.findings.length : (Number(sel.findings) || 0))
+      : (Number(st.findings) || 0);
+    setText('bellBadge', String(badgeCount));
+  }
+
+  function renderSteps() {
+    const st = state.stats || {};
+    const scanning = !!st.scanning || state.scanRequestActive;
+    const hasRun = scanning || (st.scans > 0);
+    const prog = scanning ? Math.max(0, Math.min(100, Math.max(Number(st.progress) || 0, state.maxSeenProgress, 8)))
+                          : (st.scans > 0 ? 100 : 0);
+    const stage = scanning ? (st.status || 'Gathering files') : (st.scans > 0 ? 'Complete' : 'Not started');
+    const steps = [
+      { name: 'Pin created', hint: 'local session' },
+      { name: 'Ocean downloaded', hint: 'local scanner ready' },
+      { name: 'Tool opened', hint: 'PIN validated' },
+      { name: 'Scanning', hint: scanning ? (prog + '% · ' + stage) : (st.scans > 0 ? '100% · Complete' : 'Not started') },
+      { name: 'Processing', hint: scanning ? (prog >= 85 ? 'saving results' : 'waiting for scan') : (st.scans > 0 ? 'results saved to SQLite' : 'saving results') },
+      { name: 'Engines & backstage', hint: 'AI opinion · backstage checks' },
+      { name: 'Results', hint: 'verdict + logs' }
+    ];
+    let html = '';
+    steps.forEach((s, i) => {
+      let stateCls = 'todo', dot = String(i + 1);
+      if (scanning) {
+        if (i < 3) { stateCls = 'done'; dot = '✓'; }
+        else if (i === 3) { stateCls = 'active'; dot = '↻'; }
+      } else if (hasRun) { stateCls = 'done'; dot = '✓'; }
+      html += '<div class="step-chip ' + stateCls + '"><span class="step-dot">' + dot + '</span>' +
+        '<span style="min-width:0"><span class="step-name">' + esc(s.name) + '</span><span class="step-hint">' + esc(s.hint) + '</span></span></div>';
+    });
+    $('stepsCard').innerHTML = html;
+    setText('stepsSummary', scanning ? ('Live · ' + prog + '%') : (st.scans > 0 ? 'Complete' : 'Not started'));
+  }
+
+  function renderOverview() {
+    const st = state.stats || {};
+    const sel = selectedScanSummary();
+    if (typeof st.uptimeSeconds === 'number') {
+      const boot = new Date(Date.now() - st.uptimeSeconds * 1000);
+      setText('ovBoot', boot.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }));
+    }
+    setText('ovScan', sel ? ('#' + sel.id + ' · ' + String(sel.started || '').slice(5, 16)) : 'No scans yet');
+    setText('ovGame', sel ? scanGamesLabel(sel.games) : '—');
+    const fcount = sel ? (Number(sel.findings) || 0) : (Number(st.findings) || 0);
+    const acount = sel ? (Number(sel.activity) || 0) : (Number(st.activity) || 0);
+    setText('ovFindings', String(fcount));
+    const ovF = $('ovFindings'); if (ovF) ovF.className = 'ov-value ' + (fcount > 0 ? 'red' : '');
+    setText('ovActivity', String(acount));
+    setText('ovStorage', 'Local SQLite');
+    if (st.serverUrl) {
+      try { setText('ovServer', new URL(st.serverUrl).host); } catch (e) { setText('ovServer', '127.0.0.1'); }
+    }
+    setText('serverMeta', st.serverUrl ? ('Dashboard: ' + st.serverUrl) : '');
+  }
+
+  function updateDetailsMeta() {
+    const meta = selectedScanSummary();
+    const logs = meta ? meta.findings : state.findings.length;
+    const act = meta ? (meta.activity || 0) : state.activity.length;
+    setText('detailsScanId', meta ? ('#' + meta.id) : '—');
+    setText('detailsCount', logs + ' logs');
+    setText('detailsActivityCount', act + ' activity');
+    setText('tabLogsBadge', String(logs));
+    setText('tabActivityBadge', String(act));
+  }
+
+  function populateScanSelect() {
+    const el = $('filterScan');
+    if (!el) return;
+    const cur = state.selectedScan || 'latest';
+    const latest = latestScanSummary();
+    let html = '<option value="latest">Latest scan' + (latest ? (' (#' + latest.id + ')') : '') + '</option>';
+    state.scans.forEach(s => {
+      html += '<option value="' + esc(s.id) + '">Scan #' + esc(s.id) + ' · ' + esc(String(s.started || '').slice(5, 16)) +
+        ' · ' + esc(scanGamesLabel(s.games)) + ' · ' + esc(s.findings) + ' logs · ' + esc(s.activity || 0) + ' activity</option>';
+    });
+    el.innerHTML = html;
+    if (cur === 'latest' || state.scans.some(s => String(s.id) === String(cur))) el.value = String(cur);
+    else { el.value = 'latest'; state.selectedScan = 'latest'; }
+  }
+
+  function scanLabelForFindings() {
+    const meta = selectedScanSummary();
+    return meta ? ('scan #' + meta.id) : 'the latest scan';
+  }
+
+  function renderCategories() {
+    const counts = {};
+    state.findings.forEach(f => { const k = f.category || 'Other'; counts[k] = (counts[k] || 0) + 1; });
+    const all = state.findings.length;
+    setText('catTotal', String(all));
+    let html = '<button class="cat-btn ' + (state.filters.category === '' ? 'active' : '') + '" data-cat="" type="button"><span><span class="cat-dot"></span>All logs</span><span class="cat-count">' + all + '</span></button>';
+    Object.keys(counts).sort((a, b) => counts[b] - counts[a]).forEach(k => {
+      html += '<button class="cat-btn ' + (state.filters.category === k ? 'active' : '') + '" data-cat="' + esc(k) + '" type="button"><span><span class="cat-dot"></span>' + esc(k) + '</span><span class="cat-count">' + counts[k] + '</span></button>';
+    });
+    $('catList').innerHTML = html;
+  }
+
+  function filteredFindings() {
+    const f = state.filters;
+    const q = (f.search || '').trim().toLowerCase();
+    return state.findings.filter(x => {
+      if (f.category && x.category !== f.category) return false;
+      if (f.game && x.game !== f.game) return false;
+      if (f.severity && sevName(x.severity) !== f.severity) return false;
+      if (q) {
+        const hay = [x.name, x.path, x.process, x.details, x.sha256, x.game, x.category, x.severity].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function findingRow(f) {
+    const k = sevKey(f.severity);
+    const sel = String(f.id) === String(state.selectedFindingId);
+    const path = f.path || f.details || '—';
+    return '<button type="button" class="row-item ' + (sel ? 'selected' : '') + '" data-finding="' + esc(f.id) + '">' +
+      '<span class="row-ico ' + k + '">!</span>' +
+      '<span class="row-main"><span class="row-title">' + esc(f.name) + '</span>' +
+      '<span class="row-badges"><span class="pill soft">' + esc(f.category || 'Detection') + '</span><span class="pill soft">' + esc(f.game || 'All Games') + '</span></span>' +
+      '<span class="row-path" title="' + esc(path) + '">' + esc(path) + '</span></span>' +
+      '<span class="row-side"><span class="pill ' + k + '">' + esc(sevName(f.severity)) + '</span><span class="row-time">' + esc(String(f.timestamp || '').slice(11) || '') + '</span></span>' +
+      '</button>';
+  }
+
+  function renderFindingDetail(f) {
+    const pane = $('findingDetail');
+    if (!f) { pane.innerHTML = '<div class="detail-empty">Select a detection log to inspect its details.</div>'; return; }
+    const k = sevKey(f.severity);
+    const rows = [
+      ['Detection', f.name, ''],
+      ['Game', f.game || '—', ''],
+      ['Category', f.category || '—', ''],
+      ['Severity', sevName(f.severity), ''],
+      ['Path', f.path || '—', 'mono'],
+      ['Process', f.process || '—', ''],
+      ['SHA-256', f.sha256 || '—', 'mono'],
+      ['Details', f.details || '—', ''],
+      ['Captured', f.timestamp || '—', 'mono'],
+      ['Scan', '#' + (f.scanId != null ? f.scanId : '—'), 'mono']
+    ];
+    pane.innerHTML = '<div class="detail-head"><span class="row-ico ' + k + '">!</span><div class="detail-title-wrap"><div class="detail-title">' + esc(f.name) + '</div><div class="detail-sub">' + esc(f.game || 'All Games') + ' · ' + esc(f.category || 'Detection') + ' · scan #' + esc(f.scanId) + '</div></div></div>' +
+      '<div class="detail-badges"><span class="pill ' + k + '">' + esc(sevName(f.severity)) + '</span><span class="pill soft">' + esc(f.category || 'Detection') + '</span><span class="pill soft">' + esc(f.game || 'All Games') + '</span></div>' +
+      '<div class="detail-rows">' + rows.map(r => '<div class="detail-row"><div class="detail-k">' + esc(r[0]) + '</div><div class="detail-v ' + r[2] + '">' + esc(r[1]) + '</div></div>').join('') + '</div>' +
+      '<div class="note-box">Stored only in local SQLite on this PC. No finding data leaves this machine.</div>';
+  }
+
+  function renderFindings() {
+    const list = filteredFindings();
+    const label = scanLabelForFindings();
+    if (!state.findings.length) {
+      $('findingsSub').textContent = 'No detections in ' + label;
+    } else {
+      $('findingsSub').textContent = list.length + ' matching · ' + state.findings.length + ' log(s) in ' + label;
+    }
+    setText('filteredCount', list.length ? (list.length + ' shown by filters') : '');
+    const wrap = $('findingsList');
+    const empty = $('findingsEmpty');
+    if (!list.length) {
+      wrap.innerHTML = '';
+      empty.style.display = 'flex';
+      empty.querySelector('strong').textContent = state.findings.length ? 'No findings match the filters' : 'No findings captured yet';
+      empty.querySelector('span').textContent = state.findings.length ? 'Try clearing the search or filters.' : 'Run a scan; every detection is stored locally.';
+      $('findingsPager').style.display = 'none';
+      state.selectedFindingId = null;
+      renderFindingDetail(null);
+      return;
+    }
+    empty.style.display = 'none';
+    const page = list.slice(0, state.findingsShown);
+    if (!page.some(f => String(f.id) === String(state.selectedFindingId))) state.selectedFindingId = page[0].id;
+    wrap.innerHTML = page.map(findingRow).join('');
+    const rest = list.length - page.length;
+    $('findingsPager').style.display = rest > 0 ? 'flex' : 'none';
+    if (rest > 0) $('loadMoreFindings').textContent = 'Show 60 more (' + rest + ' remaining)';
+    renderFindingDetail(state.findingById.get(String(state.selectedFindingId)));
+  }
+
+  function filteredActivity() {
+    const cat = state.activityTab || 'All';
+    const q = (state.activitySearch || '').trim().toLowerCase();
+    const sev = state.activitySeverity || '';
+    return state.activity.filter(a => {
+      if (cat !== 'All' && a.category !== cat) return false;
+      if (sev && sevName(a.severity) !== sev) return false;
+      if (q) {
+        const hay = [a.category, a.name, a.path, a.detail, a.severity].join(' ').toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function activityCategories() {
+    const counts = { All: state.activity.length };
+    state.activity.forEach(a => { const c = a.category || 'Other'; counts[c] = (counts[c] || 0) + 1; });
+    const ordered = ACTIVITY_ORDER.filter(c => counts[c] > 0 && (c === 'All' || c !== 'All'));
+    Object.keys(counts).forEach(c => { if (ordered.indexOf(c) === -1 && (c === 'All' || counts[c] > 0)) ordered.push(c); });
+    if (!ordered.length) ordered.push('All');
+    return { counts, ordered };
+  }
+
+  function renderActivityTabs() {
+    const { counts, ordered } = activityCategories();
+    if (ordered.indexOf(state.activityTab) === -1) state.activityTab = 'All';
+    $('activityTabs').innerHTML = ordered.map(c =>
+      '<button type="button" class="atab ' + (state.activityTab === c ? 'active' : '') + '" data-atab="' + esc(c) + '">' +
+      esc(ACTIVITY_LABELS[c] || c) + ' <span class="tab-count">' + counts[c] + '</span></button>').join('');
+  }
+
+  function activityRow(a) {
+    const k = actSevKey(a.severity);
+    const sel = String(a.id) === String(state.selectedActivityId);
+    const sub = a.path || a.detail || '—';
+    return '<button type="button" class="row-item ' + (sel ? 'selected' : '') + '" data-activity="' + esc(a.id) + '">' +
+      '<span class="row-ico ' + k + '">' + (a.category === 'PowerShell' ? '&gt;_' : (a.category === 'Recording' ? '◉' : '▤')) + '</span>' +
+      '<span class="row-main"><span class="row-title">' + esc(a.name) + '</span>' +
+      '<span class="row-badges"><span class="pill soft">' + esc(ACTIVITY_LABELS[a.category] || a.category || 'Activity') + '</span></span>' +
+      '<span class="row-path" title="' + esc(sub) + '">' + esc(sub) + '</span></span>' +
+      '<span class="row-side"><span class="pill ' + k + '">' + esc(sevName(a.severity || 'Info')) + '</span><span class="row-time">' + esc(String(a.time || '').slice(11) || '') + '</span></span>' +
+      '</button>';
+  }
+
+  function renderActivityDetail(a) {
+    const pane = $('activityDetail');
+    if (!a) { pane.innerHTML = '<div class="detail-empty">Select an activity entry to inspect it.</div>'; return; }
+    const k = actSevKey(a.severity);
+    const rows = [
+      ['Category', ACTIVITY_LABELS[a.category] || a.category || '—', ''],
+      ['Name', a.name || '—', ''],
+      ['Path', a.path || '—', 'mono'],
+      ['Details', a.detail || '—', ''],
+      ['State', sevName(a.severity || 'Info'), ''],
+      ['Time', a.time || '—', 'mono'],
+      ['Scan', '#' + (a.scanId != null ? a.scanId : '—'), 'mono']
+    ];
+    pane.innerHTML = '<div class="detail-head"><span class="row-ico ' + k + '">▤</span><div class="detail-title-wrap"><div class="detail-title">' + esc(a.name || 'Activity') + '</div><div class="detail-sub">' + esc(ACTIVITY_LABELS[a.category] || a.category || 'Activity') + ' · scan #' + esc(a.scanId) + '</div></div></div>' +
+      '<div class="detail-badges"><span class="pill ' + k + '">' + esc(sevName(a.severity || 'Info')) + '</span><span class="pill soft">' + esc(ACTIVITY_LABELS[a.category] || a.category || 'Activity') + '</span></div>' +
+      '<div class="detail-rows">' + rows.map(r => '<div class="detail-row"><div class="detail-k">' + esc(r[0]) + '</div><div class="detail-v ' + r[2] + '">' + esc(r[1]) + '</div></div>').join('') + '</div>' +
+      '<div class="note-box">Collected locally as scan evidence and stored only in SQLite on this PC.</div>';
+  }
+
+  function renderActivityList() {
+    const list = filteredActivity();
+    const { counts } = activityCategories();
+    const tabLabel = ACTIVITY_LABELS[state.activityTab] || state.activityTab || 'All activity';
+    $('activitySub').textContent = state.activeScanForActivity === 'latest' || !state.selectedScan || state.selectedScan === 'latest'
+      ? 'Evidence collected during the latest scan.'
+      : ('Evidence collected during scan #' + state.selectedScan + '.');
+    if (!state.activity.length) $('activitySubCount').textContent = 'No activity entries in ' + scanLabelForFindings();
+    else $('activitySubCount').textContent = list.length + ' shown · ' + state.activity.length + ' total · ' + tabLabel;
+    setText('activityFilteredCount', list.length ? (list.length + ' matching') : '');
+    const wrap = $('activityList');
+    const empty = $('activityEmpty');
+    if (!list.length) {
+      wrap.innerHTML = '';
+      empty.style.display = 'flex';
+      empty.querySelector('strong').textContent = state.activity.length ? 'No activity matches this view' : 'No activity captured yet';
+      empty.querySelector('span').textContent = state.activity.length ? 'Try another tab, clear the search, or change the state filter.' : 'Run a scan to collect local evidence.';
+      $('activityPager').style.display = 'none';
+      state.selectedActivityId = null;
+      renderActivityDetail(null);
+      return;
+    }
+    empty.style.display = 'none';
+    const page = list.slice(0, state.activityShown);
+    if (!page.some(a => String(a.id) === String(state.selectedActivityId))) state.selectedActivityId = page[0].id;
+    wrap.innerHTML = page.map(activityRow).join('');
+    const rest = list.length - page.length;
+    $('activityPager').style.display = rest > 0 ? 'flex' : 'none';
+    if (rest > 0) $('loadMoreActivity').textContent = 'Show 60 more (' + rest + ' remaining)';
+    renderActivityDetail(state.activityById.get(String(state.selectedActivityId)));
+  }
+
+  function evidenceCard(title, body) {
+    return '<div class="evidence-card"><h4>' + esc(title) + '</h4>' + body + '</div>';
+  }
+  function renderEvidence() {
+    const meta = selectedScanSummary();
+    const rec = state.activity.filter(a => a.category === 'Recording');
+    const sys = state.activity.filter(a => a.category === 'System');
+    const os = sys.find(a => a.name === 'Operating System');
+    const gpu = '';
+    const recHtml = rec.length
+      ? rec.map(a => '<div class="ev-item"><div class="ev-name">' + esc(a.name) + '</div><div class="ev-detail">' + esc(a.detail || '') + '</div><div class="ev-path">' + esc(a.path || '') + '</div></div>').join('')
+      : '<div class="ev-item"><div class="ev-name">No recording software detected</div><div class="ev-detail">OBS, Streamlabs, Bandicam, ShareX, Medal and similar capture tools were not found in the running process list.</div></div>';
+    const summaryRows = meta
+      ? [['Scan', '#' + meta.id], ['Games', scanGamesLabel(meta.games)], ['Started', meta.started || '—'], ['Finished', meta.finished || '—'], ['Duration', scanDuration(meta)], ['Findings', String(meta.findings)], ['Activity records', String(meta.activity || 0)]]
+      : [['Scan', 'No scans yet']];
+    const summaryHtml = summaryRows.map(r => '<div class="detail-row"><div class="detail-k">' + esc(r[0]) + '</div><div class="detail-v mono">' + esc(r[1]) + '</div></div>').join('');
+    const systemHtml = os
+      ? '<div class="ev-item"><div class="ev-name">' + esc(os.path || 'Operating System') + '</div><div class="ev-detail">' + esc(os.detail || '') + '</div></div>' +
+        sys.filter(a => a.name !== 'Operating System' && a.name !== 'Scheduled Task Scan' && a.name !== 'Minecraft JAR Scan' && a.name !== 'Service Enumeration').slice(0, 8).map(a => '<div class="ev-item"><div class="ev-name">' + esc(a.name) + '</div><div class="ev-detail">' + esc(a.detail || '') + '</div></div>').join('')
+      : '<div class="ev-item"><div class="ev-name">No system snapshot yet</div><div class="ev-detail">Run a local scan to collect OS, firmware, and security posture records.</div></div>';
+    const cloudCats = ['JARs', 'YARA', 'Lua', 'Amcache', 'Registry Hive', 'Services', 'Scheduled Tasks', 'USN', 'MFT', 'SRUM', 'PE', 'Event Logs', 'Memory', 'X-Ray', 'Game', 'Anti-VM', 'Java Analysis', 'Compilation Dates'];
+    const cloud = state.activity.filter(a => cloudCats.indexOf(a.category) !== -1);
+    const otherHtml = cloud.length
+      ? cloud.slice(0, 16).map(a => '<div class="ev-item"><div class="ev-name">' + esc(a.name) + '</div><div class="ev-detail">' + esc(a.detail || '') + '</div><div class="ev-path">' + esc(a.path || '') + '</div></div>').join('')
+      : '<div class="ev-item"><div class="ev-name">No additional evidence</div><div class="ev-detail">Artifact, YARA, Lua, PE, event-log and filesystem evidence appears here.</div></div>';
+    const shot = state.activity.find(a => a.category === 'Evidence' && /screenshot/i.test(a.name || ''));
+    const shotDate = state.stats && state.stats.latestScanId ? ('?scan=' + state.stats.latestScanId) : '';
+    const shotHtml = shot
+      ? '<img class="shot-img" src="/api/screenshot' + shotDate + '" alt="Local scan screenshot">' +
+        '<div class="ev-item"><div class="ev-name">' + esc(shot.name) + '</div><div class="ev-detail">' + esc(shot.detail || '') + '</div><div class="ev-path">' + esc(shot.path || '') + '</div></div>'
+      : '<div class="ev-item"><div class="ev-name">No screenshot captured</div><div class="ev-detail">A local screenshot is saved during a scan when an interactive desktop is available.</div></div>';
+    $('evidenceGrid').innerHTML =
+      evidenceCard('Recording data', recHtml) +
+      evidenceCard('Scan summary', '<div class="detail-rows">' + summaryHtml + '</div>') +
+      evidenceCard('PC snapshot', systemHtml) +
+      evidenceCard('Artifact evidence', otherHtml) +
+      evidenceCard('Screenshot', shotHtml) +
+      evidenceCard('Storage & privacy', '<div class="ev-item"><div class="ev-name">Current boot session only</div><div class="ev-detail">Findings and activity are written to <span class="ev-path">ocean.db</span> under the local Ocean state folder. Only files, events and traces from the current Windows boot are scanned; all stored scan history, evidence and screenshots are cleared automatically on the next restart. The dashboard binds to loopback only.</div></div>');
+  }
+
+  function renderAccounts() {
+    const meta = selectedScanSummary();
+    const accts = state.activity.filter(a => a.category === 'Accounts');
+    let html =
+      '<div class="mini-card"><div class="mini-k">Selected scan</div><div class="mini-v">' + (meta ? '#' + esc(meta.id) : '—') + '</div></div>' +
+      '<div class="mini-card"><div class="mini-k">Target games</div><div class="mini-v">' + esc(meta ? scanGamesLabel(meta.games) : '—') + '</div></div>' +
+      '<div class="mini-card"><div class="mini-k">Online lookups</div><div class="mini-v">Disabled</div></div>' +
+      '<div class="mini-card"><div class="mini-k">Data source</div><div class="mini-v">Local SQLite only</div></div>';
+    if (accts.length) {
+      accts.slice(0, 12).forEach(a => {
+        html += '<div class="mini-card"><div class="mini-k">' + esc(a.name || 'Local profile') + '</div><div class="mini-v">' + esc(a.detail || '—') + '</div></div>';
+      });
+    } else {
+      html += '<div class="mini-card"><div class="mini-k">Local profiles</div><div class="mini-v">None found</div></div>';
+    }
+    $('accountsFacts').innerHTML = html;
+  }
+
+  async function fetchJson(url, opts) {
+    const r = await fetch(url, opts);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
+
+  async function refreshStats() {
+    try {
+      const s = await fetchJson('/api/stats');
+      state.stats = s;
+      state.scanning = !!s.scanning;
+      if (s.progress) state.maxSeenProgress = Math.max(state.maxSeenProgress, Number(s.progress) || 0);
+      if (!state.scanning) state.maxSeenProgress = 0;
+      renderHero();
+      renderSteps();
+      renderOverview();
+    } catch (e) { /* server starting or stopping */ }
+  }
+
+  async function loadScans() {
+    try {
+      const scans = await fetchJson('/api/scans?limit=50');
+      state.scans = Array.isArray(scans) ? scans : [];
+    } catch (e) { return; }
+    populateScanSelect();
+    renderHero();
+    renderOverview();
+    updateDetailsMeta();
+  }
+
+  async function loadFindings() {
+    try {
+      const scan = state.selectedScan || 'latest';
+      const f = await fetchJson('/api/findings?limit=5000&scan=' + encodeURIComponent(scan));
+      state.findings = Array.isArray(f) ? f : [];
+    } catch (e) { state.findings = []; }
+    state.findingsLoaded = true;
+    state.findingById = new Map(state.findings.map(x => [String(x.id), x]));
+    const curGame = state.filters.game, curCat = state.filters.category;
+    fillSelect($('filterGame'), Array.from(new Set(state.findings.map(x => x.game).filter(Boolean))).sort(), 'All games');
+    fillSelect($('filterCategory'), Array.from(new Set(state.findings.map(x => x.category).filter(Boolean))).sort(), 'All categories');
+    if (curGame) $('filterGame').value = curGame;
+    if (curCat && Array.from($('filterCategory').options).some(o => o.value === curCat)) $('filterCategory').value = curCat;
+    renderCategories();
+    renderFindings();
+    updateDetailsMeta();
+    renderHero();
+    renderOverview();
+  }
+
+  async function loadActivity() {
+    try {
+      const scan = state.selectedScan || 'latest';
+      const a = await fetchJson('/api/activity?limit=5000&scan=' + encodeURIComponent(scan));
+      state.activity = Array.isArray(a) ? a : [];
+    } catch (e) { state.activity = []; }
+    state.activityById = new Map(state.activity.map(x => [String(x.id), x]));
+    renderActivityTabs();
+    renderActivityList();
+    updateDetailsMeta();
+    renderEvidence();
+    renderAccounts();
+  }
+
+  async function loadAll() {
+    try {
+      const t = await fetchJson('/api/theme');
+      applyTheme(t);
+    } catch (e) { /* theme is optional */ }
+    await fetchJson('/api/health').catch(() => null);
+    await refreshStats();
+    await loadScans();
+    await loadFindings();
+    await loadActivity();
+  }
+
+  async function runScan() {
+    if (state.scanning || state.scanRequestActive || Date.now() < (state.cooldownUntil || 0)) return;
+    const game = $('scanGame').value;
+    state.scanRequestActive = true;
+    state.maxSeenProgress = 8;
+    state.stats = Object.assign({}, state.stats, { scanning: true, progress: 8, status: 'Starting scan...' });
+    renderHero();
+    renderSteps();
+    try {
+      const j = await fetchJson('/api/scan?games=' + encodeURIComponent(game), { method: 'POST' });
+      if (j.ok) {
+        toast((j.duplicateIgnored ? 'Scan already up to date — ' : 'Scan complete — ') + j.findings + ' finding(s) captured');
+      } else {
+        toast(j.error || 'Scan could not start');
+      }
+    } catch (e) {
+      toast('Scan request failed: ' + e);
+    } finally {
+      state.scanRequestActive = false;
+      state.cooldownUntil = Date.now() + 1500;
+      state.selectedScan = 'latest';
+      state.findingsShown = 60;
+      state.activityShown = 60;
+      await loadAll();
+      setTimeout(() => { renderHero(); }, 1600);
+    }
+  }
+
+  function exportScan() {
+    const meta = selectedScanSummary();
+    const payload = {
+      exportedAt: new Date().toISOString(),
+      scan: meta || null,
+      findings: state.findings,
+      activity: state.activity
+    };
+    try {
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ocean-scan' + (meta ? ('-' + meta.id) : '') + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Exported local scan JSON');
+    } catch (e) {
+      toast('Export failed');
+    }
+  }
+
+  function setTab(name) {
+    state.tab = name;
+    document.querySelectorAll('#mainTabs .tab').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === name));
+    ['logs', 'accounts', 'activity', 'evidence'].forEach(t => {
+      const p = document.getElementById('panel-' + t);
+      if (p) p.hidden = (t !== name);
+    });
+    if (name === 'evidence') renderEvidence();
+    if (name === 'accounts') renderAccounts();
+    if (name === 'activity') renderActivityList();
+    if (name === 'logs') renderFindings();
+    const gs = $('globalSearch');
+    if (gs) gs.value = name === 'activity' ? $('activitySearch').value : (name === 'logs' ? $('filterSearch').value : '');
+  }
+
+  function clearFindingFilters() {
+    state.filters = { search: '', game: '', severity: '', category: '' };
+    $('filterSearch').value = '';
+    $('filterGame').value = '';
+    $('filterSeverity').value = '';
+    $('filterCategory').value = '';
+    if (state.tab === 'logs') $('globalSearch').value = '';
+    state.findingsShown = 60;
+    renderCategories();
+    renderFindings();
+  }
+
+  function clearActivityFilters() {
+    state.activitySearch = '';
+    state.activitySeverity = '';
+    $('activitySearch').value = '';
+    $('activitySeverity').value = '';
+    if (state.tab === 'activity') $('globalSearch').value = '';
+    state.activityShown = 60;
+    renderActivityList();
+  }
+
+  function wireEvents() {
+    $('runBtn').addEventListener('click', runScan);
+    $('refreshBtn').addEventListener('click', async () => { await loadAll(); toast('Dashboard refreshed'); });
+    $('exportBtn').addEventListener('click', exportScan);
+    $('reportBtn').addEventListener('click', () => toast('Report kept local — no data was sent.'));
+    $('feedbackBtn').addEventListener('click', () => toast('Local replica — feedback stays on this PC.'));
+    $('themeBtn').addEventListener('click', () => toast('Ocean dark theme active.'));
+    $('flagBtn').addEventListener('click', () => {
+      setTab('logs');
+      state.filters.severity = 'High';
+      $('filterSeverity').value = 'High';
+      state.findingsShown = 60;
+      renderFindings();
+      $('detailsSection').scrollIntoView({ behavior: 'smooth' });
+    });
+    $('bellBtn').addEventListener('click', () => { setTab('logs'); $('detailsSection').scrollIntoView({ behavior: 'smooth' }); });
+    $('copyPinBtn').addEventListener('click', async () => {
+      const meta = latestScanSummary();
+      const text = meta ? ('Ocean local scan #' + meta.id + ' · ' + scanGamesLabel(meta.games) + ' · ' + meta.findings + ' finding(s)') : 'Ocean local scan — no scans yet';
+      try { await navigator.clipboard.writeText(text); toast('Scan summary copied'); }
+      catch (e) { toast(text); }
+    });
+    $('scanGame').addEventListener('change', () => { if (!state.scanning) renderHero(); });
+
+    $('mainTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-tab]');
+      if (b) setTab(b.getAttribute('data-tab'));
+    });
+    $('activityTabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-atab]');
+      if (!b) return;
+      state.activityTab = b.getAttribute('data-atab') || 'All';
+      state.activityShown = 60;
+      renderActivityTabs();
+      renderActivityList();
+    });
+    $('catList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-cat]');
+      if (!b) return;
+      state.filters.category = b.getAttribute('data-cat') || '';
+      $('filterCategory').value = state.filters.category;
+      state.findingsShown = 60;
+      renderCategories();
+      renderFindings();
+    });
+    $('findingsList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-finding]');
+      if (!b) return;
+      const id = b.getAttribute('data-finding');
+      state.selectedFindingId = id;
+      document.querySelectorAll('#findingsList .row-item').forEach(el =>
+        el.classList.toggle('selected', el.getAttribute('data-finding') === id));
+      renderFindingDetail(state.findingById.get(String(id)));
+    });
+    $('activityList').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-activity]');
+      if (!b) return;
+      const id = b.getAttribute('data-activity');
+      state.selectedActivityId = id;
+      document.querySelectorAll('#activityList .row-item').forEach(el =>
+        el.classList.toggle('selected', el.getAttribute('data-activity') === id));
+      renderActivityDetail(state.activityById.get(String(id)));
+    });
+    $('filterSearch').addEventListener('input', () => {
+      state.filters.search = $('filterSearch').value;
+      if (state.tab === 'logs') $('globalSearch').value = state.filters.search;
+      state.findingsShown = 60;
+      renderFindings();
+    });
+    $('globalSearch').addEventListener('input', () => {
+      const v = $('globalSearch').value;
+      if (state.tab === 'activity') {
+        state.activitySearch = v; $('activitySearch').value = v; state.activityShown = 60; renderActivityList();
+      } else {
+        if (state.tab !== 'logs') setTab('logs');
+        state.filters.search = v; $('filterSearch').value = v; state.findingsShown = 60; renderFindings();
+      }
+    });
+    $('filterGame').addEventListener('change', () => { state.filters.game = $('filterGame').value; state.findingsShown = 60; renderFindings(); });
+    $('filterSeverity').addEventListener('change', () => { state.filters.severity = $('filterSeverity').value; state.findingsShown = 60; renderFindings(); });
+    $('filterCategory').addEventListener('change', () => { state.filters.category = $('filterCategory').value; state.findingsShown = 60; renderCategories(); renderFindings(); });
+    $('clearFilters').addEventListener('click', clearFindingFilters);
+    $('loadMoreFindings').addEventListener('click', () => { state.findingsShown += 60; renderFindings(); });
+    $('filterScan').addEventListener('change', async () => {
+      state.selectedScan = $('filterScan').value || 'latest';
+      state.filters = { search: '', game: '', severity: '', category: '' };
+      $('filterSearch').value = '';
+      $('filterGame').value = '';
+      $('filterSeverity').value = '';
+      $('filterCategory').value = '';
+      state.activitySearch = '';
+      state.activitySeverity = '';
+      $('activitySearch').value = '';
+      $('activitySeverity').value = '';
+      $('globalSearch').value = '';
+      state.selectedFindingId = null;
+      state.selectedActivityId = null;
+      state.findingsShown = 60;
+      state.activityShown = 60;
+      await loadFindings();
+      await loadActivity();
+    });
+    $('activitySearch').addEventListener('input', () => {
+      state.activitySearch = $('activitySearch').value;
+      if (state.tab === 'activity') $('globalSearch').value = state.activitySearch;
+      state.activityShown = 60;
+      renderActivityList();
+    });
+    $('activitySeverity').addEventListener('change', () => {
+      state.activitySeverity = $('activitySeverity').value;
+      state.activityShown = 60;
+      renderActivityList();
+    });
+    $('clearActivityFilters').addEventListener('click', clearActivityFilters);
+    $('loadMoreActivity').addEventListener('click', () => { state.activityShown += 60; renderActivityList(); });
+
+    document.querySelectorAll('#sideNav .nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sideNav .nav-item').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        const nav = btn.getAttribute('data-nav');
+        if (nav === 'home') { $('content').scrollTo({ top: 0, behavior: 'smooth' }); }
+        else if (nav === 'scan') { $('hero').scrollIntoView({ behavior: 'smooth' }); }
+        else if (nav === 'logs') { setTab('logs'); $('detailsSection').scrollIntoView({ behavior: 'smooth' }); }
+        else if (nav === 'activity') { setTab('activity'); $('detailsSection').scrollIntoView({ behavior: 'smooth' }); }
+        else toast('Local replica — external Ocean pages are disabled.');
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault(); $('globalSearch').focus(); $('globalSearch').select();
+      }
+    });
+  }
+
+  renderHeroArt();
+  wireEvents();
+  loadAll();
+  setInterval(async () => {
+    if (state.scanRequestActive) return;
+    const before = state.stats && state.stats.latestScanId;
+    await refreshStats();
+    if (before !== undefined && before !== (state.stats && state.stats.latestScanId)) {
+      await loadScans();
+      await loadFindings();
+      await loadActivity();
+    }
+  }, 8000);
+})();
+</script>
+</body>
+</html>

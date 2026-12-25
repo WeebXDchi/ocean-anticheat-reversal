@@ -1,0 +1,34 @@
+# Build outputs / binaries
+ocean_reverse/replica/build/
+*.obj
+*.res
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.exe
+*.dll
+*.sys
+*.dmp
+*.i64
+*.idb
+*.bin
+*.bmp
+
+# Local scanner state (created at runtime under %LOCALAPPDATA%\Ocean\advent)
+ocean.db
+ocean.db-wal
+ocean.db-shm
+selftest.json
+server-url.txt
+boot-session.txt
+replica-config.json
+scanner-theme.json
+screenshots/
+
+# Python / IDE / OS noise
+__pycache__/
+*.pyc
+.vs/
+Thumbs.db
+.DS_Store
